@@ -1,0 +1,16 @@
+.git
+.env
+.env.*
+!.env.example
+
+minio/
+pgsql/
+
+*.md
+docs/
+examples/
+
+build/
+deployments/
+
+vendor/

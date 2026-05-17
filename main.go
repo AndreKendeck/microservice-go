@@ -1,11 +1,9 @@
 package main
 
 import (
-	"github.com/gofiber/fiber"
-	"github.com/gofiber/fiber/v3"
-	"os"
+	"fmt"
 )
 
 func main() {
-	// app := fiber.New()
+	fmt.Println("Hello World")
 }
