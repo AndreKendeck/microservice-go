@@ -8,18 +8,12 @@ services:
     env_file:
       - .env
     ports:
-      - "${APP_PORT}:3000"
+      - "${APP_PORT}:${APP_PORT}"
     depends_on:
       postgres:
         condition: service_healthy
       minio:
         condition: service_healthy
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.app.rule=Host(`${SERVICE_NAME}.localhost`)"
-      - "traefik.http.routers.app.entrypoints=websecure"
-      - "traefik.http.routers.app.tls=true"
-      - "traefik.http.services.app.loadbalancer.server.port=3000"
     networks:
       - internal
 
@@ -28,13 +22,18 @@ services:
     container_name: ${SERVICE_NAME}-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${PG_USER}
+      POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${PG_PASSWORD}
-      POSTGRES_DB: ${PG_DB_NAME}
+      POSTGRES_DB: postgres
+      PG_USER: ${PG_USER}
+      PG_PASSWORD: ${PG_PASSWORD}
+      PG_DB_NAME: ${PG_DB_NAME}
+      PGDATA: /var/lib/postgresql/data/pgdata
     ports:
       - "${PG_HOST_PORT}:5432"
     volumes:
       - ./pgsql:/var/lib/postgresql/data
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${PG_USER} -d ${PG_DB_NAME}"]
       interval: 5s
@@ -61,27 +60,26 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.minio.rule=Host(`minio.localhost`)"
-      - "traefik.http.routers.minio.entrypoints=websecure"
-      - "traefik.http.routers.minio.tls=true"
-      - "traefik.http.services.minio.loadbalancer.server.port=9001"
     networks:
       - internal
 
-  traefik:
-    image: traefik:v3.3
-    container_name: ${SERVICE_NAME}-traefik
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: ${SERVICE_NAME}-nginx
     restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_started
+      minio:
+        condition: service_healthy
+    environment:
+      SERVICE_NAME: ${SERVICE_NAME}
+      APP_PORT: ${APP_PORT}
     ports:
-      - "${TRAEFIK_HTTP_PORT}:80"
-      - "${TRAEFIK_HTTPS_PORT}:443"
-      - "${TRAEFIK_DASHBOARD_PORT}:8080"
+      - "${NGINX_HTTP_PORT}:80"
+      - "${NGINX_HTTPS_PORT}:443"
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-      - ./traefik/traefik.yml:/etc/traefik/traefik.yml:ro
-      - ./traefik/dynamic.yml:/etc/traefik/dynamic.yml:ro
+      - ./nginx/templates:/etc/nginx/templates:ro
       - ./certs:/certs:ro
     networks:
       - internal

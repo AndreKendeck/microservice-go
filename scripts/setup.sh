@@ -53,17 +53,15 @@ APP_PORT=$(next_available_port 3000)
 PG_HOST_PORT=$(next_available_port 5432)
 MINIO_API_PORT=$(next_available_port 9000)
 MINIO_CONSOLE_PORT=$(next_available_port 9001)
-TRAEFIK_HTTP_PORT=$(next_available_port 80)
-TRAEFIK_HTTPS_PORT=$(next_available_port 443)
-TRAEFIK_DASHBOARD_PORT=$(next_available_port 8080)
+NGINX_HTTP_PORT=$(next_available_port 80)
+NGINX_HTTPS_PORT=$(next_available_port 443)
 
 printf "  %-24s %s\n" "App:"               "$APP_PORT"
 printf "  %-24s %s\n" "PostgreSQL:"         "$PG_HOST_PORT"
 printf "  %-24s %s\n" "MinIO API:"          "$MINIO_API_PORT"
 printf "  %-24s %s\n" "MinIO Console:"      "$MINIO_CONSOLE_PORT"
-printf "  %-24s %s\n" "Traefik HTTP:"       "$TRAEFIK_HTTP_PORT"
-printf "  %-24s %s\n" "Traefik HTTPS:"      "$TRAEFIK_HTTPS_PORT"
-printf "  %-24s %s\n" "Traefik Dashboard:"  "$TRAEFIK_DASHBOARD_PORT"
+printf "  %-24s %s\n" "Nginx HTTP:"         "$NGINX_HTTP_PORT"
+printf "  %-24s %s\n" "Nginx HTTPS:"        "$NGINX_HTTPS_PORT"
 
 # -- Credentials --------------------------------------------------------------
 
@@ -87,9 +85,8 @@ APP_PORT=${APP_PORT}
 PG_HOST_PORT=${PG_HOST_PORT}
 MINIO_API_PORT=${MINIO_API_PORT}
 MINIO_CONSOLE_PORT=${MINIO_CONSOLE_PORT}
-TRAEFIK_HTTP_PORT=${TRAEFIK_HTTP_PORT}
-TRAEFIK_HTTPS_PORT=${TRAEFIK_HTTPS_PORT}
-TRAEFIK_DASHBOARD_PORT=${TRAEFIK_DASHBOARD_PORT}
+NGINX_HTTP_PORT=${NGINX_HTTP_PORT}
+NGINX_HTTPS_PORT=${NGINX_HTTPS_PORT}
 
 # PostgreSQL
 PG_HOST=postgres
